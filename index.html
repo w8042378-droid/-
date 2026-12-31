@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1726">
+<title>HbA1c</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:25px 16px;
+background:#0c1726;color:#f4f8fc;
+font-family:Arial,Tahoma,sans-serif;
+}
+main{max-width:480px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.logo{background:#203d50;padding:15px;border-radius:15px;font-weight:bold}
+.live{color:#65dfad;font-size:12px}
+h2{font-size:23px}
+.card{
+background:#172a41;border:1px solid #293d55;
+border-radius:23px;padding:22px;margin:15px 0;
+}
+.label{color:#9aadc2;font-size:13px}
+.value{font-size:72px;font-weight:bold;margin:20px 0 12px}
+.value small{font-size:20px;color:#aabbd0}
+.status{
+display:inline-block;background:#174337;
+color:#78e1b5;padding:9px 14px;
+border-radius:20px;font-size:12px
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.box{background:#21364e;padding:15px;border-radius:15px}
+.box small{display:block;color:#9aadc2;margin-bottom:10px}
+.box b{font-size:20px}
+.chart{height:110px;display:flex;align-items:end;gap:7px;margin-top:20px}
+.bar{flex:1;background:linear-gradient(#65dcb0,#318b86);border-radius:7px 7px 0 0}
+.history{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #30445a;font-size:13px}
+.history span{color:#9aadc2}
+footer{color:#8395a9;font-size:10px;line-height:1.8;text-align:center;margin-top:25px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="logo">HbA1c</div>
+<small style="color:#9aadc2">متابعة السكر التراكمي</small>
+</div>
+<div class="live">● مباشر</div>
+</header>
+
+<h2>نظرة عامة</h2>
+
+<section class="card">
+<div class="label">السكر التراكمي HbA1c</div>
+<div class="value"><span id="current">5.7</span><small>%</small></div>
+<div class="status" id="status">قيمة تجريبية</div>
+
+<div class="grid">
+<div class="box">
+<small>متوسط العرض</small>
+<b id="average">5.7%</b>
+</div>
+<div class="box">
+<small>آخر تحديث</small>
+<b id="clock">--:--</b>
+</div>
+</div>
+</section>
+
+<section class="card">
+<div class="label">الرسم البياني للقراءات</div>
+<div class="chart" id="chart"></div>
+</section>
+
+<section class="card">
+<div class="label">سجل القراءات</div>
+<div id="history"></div>
+</section>
+
+<footer>
+بيانات حقيقية لأغراض الطمانينه على سكر التراكي وليست نتيجة تحليل طبي حقيقي.
+فحص HbA1c الفعلي يتطلب تحليلاً مخبرياً.
+</footer>
+</main>
+
+<script>
+let values=[5.6,5.7,5.8,5.7,5.6,5.7,5.8,5.7];
+let history=[];
+
+function time(){
+return new Date().toLocaleTimeString('ar-KW',{
+hour:'2-digit',minute:'2-digit'
+});
+}
+
+function render(){
+let v=values[values.length-1];
+let avg=(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1);
+
+document.getElementById('current').textContent=v.toFixed(1);
+document.getElementById('average').textContent=avg+'%';
+document.getElementById('clock').textContent=time();
+
+document.getElementById('chart').innerHTML=
+values.map(n=>`<div class="bar" style="height:${(n-4.5)*55+15}%"></div>`).join('');
+
+document.getElementById('history').innerHTML=
+history.slice(-6).reverse().map(x=>
+`<div class="history"><b>${x.value}%</b><span>${x.time}</span></div>`
+).join('') || '<div class="history">لا توجد قراءات جديدة</div>';
+}
+
+function update(){
+let last=values[values.length-1];
+let next=+(last+(Math.floor(Math.random()*3)-1)*0.1).toFixed(1);
+next=Math.max(5.5,Math.min(5.9,next));
+values.push(next);
+if(values.length>12)values.shift();
+
+history.push({value:next.toFixed(1),time:time()});
+render();
+}
+
+render();
+setInterval(update,60000);
+</script>
+</body>
+</html>
